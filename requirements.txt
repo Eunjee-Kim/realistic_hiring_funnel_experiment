@@ -3,3 +3,4 @@ psycopg2-binary
 isodate
 whitenoise
 google-api-python-client
+sentry-sdk
