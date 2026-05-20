@@ -1,0 +1,98 @@
+{% extends "global/Page.html" %}
+{% load otree %}
+
+{% block title %}Round {{ round_number }} — Stage 2: Content Quality{% endblock %}
+
+{% block content %}
+<p class="text-muted mb-3">
+  These are your advancing creators. Review each content reel and style description.
+  Rate <strong>content quality</strong> (0–100). Stage 1 ratings shown for reference.
+</p>
+
+
+{% for c in creators %}
+<div class="card mb-3 creator-card" id="card-{{ c.id }}">
+  <div class="card-body">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <div>
+        <strong>{{ c.handle }}</strong>
+        <span class="badge bg-secondary ms-2">{{ c.niche }}</span>
+        {% if c.rating_gate1 %}
+        <span class="badge bg-success ms-1">Stage 1: {{ c.rating_gate1 }}</span>
+        {% endif %}
+      </div>
+    </div>
+    {% if c.shorts_video_id %}
+    <div class="mb-2">
+      <div class="ratio" style="--bs-aspect-ratio: 177.78%; max-width: 200px; margin: 0 auto;">
+        <iframe
+          src="https://www.youtube.com/embed/{{ c.shorts_video_id }}?rel=0&autoplay=0&modestbranding=1"
+          title="Content reel: {{ c.handle }}"
+          frameborder="0"
+          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <div class="text-muted small text-center mt-1">{{ c.most_recent_title }}</div>
+    </div>
+    {% else %}
+    <div class="border rounded p-2 mb-2 bg-light text-center"
+         style="cursor:pointer" onclick="markWatched('{{ c.id }}')">
+      <div class="text-muted small mb-1">▶ {{ c.most_recent_title }}</div>
+      <img src="https://img.youtube.com/vi/{{ c.id }}/hqdefault.jpg"
+           alt="Video thumbnail for {{ c.handle }}"
+           style="max-width:100%; border-radius:4px; margin-top:4px;"
+           onerror="this.style.display='none'">
+      <span class="badge bg-light text-dark border" id="watched-{{ c.id }}" style="display:none">✓ Watched</span>
+    </div>
+    {% endif %}
+    <div class="row g-2 mb-2">
+      <div class="col-6">
+        <div class="bg-light rounded p-2 text-center">
+          <div class="small text-muted">Avg views / video</div>
+          <div class="fw-semibold">{{ c.avg_views }}</div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="bg-light rounded p-2 text-center">
+          <div class="small text-muted">Est. watch-through</div>
+          <div class="fw-semibold">{{ c.watch_through }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="border rounded p-2 small mb-2">
+      <div class="fw-semibold mb-1">Content style</div>
+      {{ c.gate2_content_style }}
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <label class="small text-muted" for="r2-{{ c.id }}">Content quality:</label>
+      <input type="range" class="form-range flex-grow-1"
+             id="r2-{{ c.id }}" min="0" max="100" value="50"
+             oninput="updateRating('{{ c.id }}', this.value)">
+      <span class="fw-semibold" id="rv2-{{ c.id }}" style="min-width:2rem">50</span>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<input type="hidden" name="gate2_ratings_json"    id="id_gate2_ratings_json">
+
+{% next_button %}
+
+<script>
+const ratings = {};
+{% for c in creators %}ratings["{{ c.id }}"] = 50;{% endfor %}
+
+function updateRating(id, val) {
+  ratings[id] = parseInt(val);
+  document.getElementById('rv2-' + id).textContent = val;
+}
+function markWatched(id) {
+  document.getElementById('watched-' + id).style.display = 'inline';
+}
+
+document.querySelector('form').addEventListener('submit', function(e) {
+  document.getElementById('id_gate2_ratings_json').value = JSON.stringify(ratings);
+});
+</script>
+{% endblock %}

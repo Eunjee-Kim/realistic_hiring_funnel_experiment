@@ -1,0 +1,27 @@
+{% extends "global/Page.html" %}
+{% load otree %}
+{% block title %}Post-Task Survey{% endblock %}
+{% block content %}
+
+<h5>Stage weights</h5>
+<p class="text-muted">
+  In making your partnership decisions, how much weight did you give to each stage?
+  Allocate <strong>exactly 100 points</strong> across the three stages.
+</p>
+{% formfield player.weight_gate1 %}
+{% formfield player.weight_gate2 %}
+{% formfield player.weight_gate3 %}
+
+<hr>
+<h5>Your decision strategy</h5>
+{% formfield player.open_ended_strategy %}
+
+<hr>
+<h5>About you</h5>
+{% formfield player.age_range %}
+{% formfield player.gender %}
+{% formfield player.has_marketing_experience %}
+{% formfield player.survey_comments %}
+
+{% next_button %}
+{% endblock %}

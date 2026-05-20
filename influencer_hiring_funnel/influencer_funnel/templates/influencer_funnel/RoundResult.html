@@ -1,0 +1,13 @@
+{% extends "global/Page.html" %}
+{% load otree %}
+{% block title %}Round {{ round_number }} — Result{% endblock %}
+{% block content %}
+<div class="alert alert-success">
+  <strong>Partnership confirmed:</strong> {{ hired_handle }} ({{ hired_title }})
+</div>
+<p>Composite quality score for this hire: <strong>{{ hired_quality }}</strong> / 100</p>
+{% if cumulative_quality %}
+<p class="text-muted">Your average hire quality so far: <strong>{{ cumulative_quality }}</strong> / 100</p>
+{% endif %}
+{% next_button %}
+{% endblock %}

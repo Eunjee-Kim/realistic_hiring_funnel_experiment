@@ -1,0 +1,84 @@
+{% extends "global/Page.html" %}
+{% load otree %}
+
+{% block title %}Round {{ round_number }} — Stage 2: Select Finalists{% endblock %}
+
+{% block content %}
+<p class="text-muted mb-3">
+  Below are your ratings for the advancing creators across both stages.
+  Select exactly <strong>{{ n_advance }}</strong> finalists to advance to the brand interview stage.
+</p>
+
+<div class="alert alert-info mb-3">
+  Selected: <strong id="sel-count">0</strong> / {{ n_advance }}
+</div>
+
+<table class="table table-bordered">
+  <thead class="table-light">
+    <tr>
+      <th>Creator</th>
+      <th>Niche</th>
+      <th class="text-center">Stage 1 Rating</th>
+      <th class="text-center">Stage 2 Rating</th>
+      <th class="text-center">Advance?</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for c in creators %}
+  <tr id="row-{{ c.id }}" class="creator-row">
+    <td><strong>{{ c.handle }}</strong></td>
+    <td><span class="badge bg-secondary">{{ c.niche }}</span></td>
+    <td class="text-center">{{ c.rating_gate1 }}</td>
+    <td class="text-center fw-semibold">{{ c.rating_gate2 }}</td>
+    <td class="text-center">
+      <button type="button"
+              class="btn btn-outline-success btn-sm select-btn"
+              id="btn-{{ c.id }}"
+              onclick="toggleSelect('{{ c.id }}')">
+        Select
+      </button>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<input type="hidden" name="gate2_selections_json" id="id_gate2_selections_json">
+{% next_button %}
+
+<script>
+const N_ADVANCE = {{ n_advance }};
+const selected  = new Set();
+
+function toggleSelect(id) {
+  const row = document.getElementById('row-' + id);
+  const btn = document.getElementById('btn-' + id);
+  if (selected.has(id)) {
+    selected.delete(id);
+    row.classList.remove('table-success');
+    btn.textContent = 'Select';
+    btn.classList.replace('btn-success', 'btn-outline-success');
+    document.querySelectorAll('.select-btn:disabled').forEach(el => el.disabled = false);
+  } else {
+    if (selected.size >= N_ADVANCE) return;
+    selected.add(id);
+    row.classList.add('table-success');
+    btn.textContent = 'Selected ✓';
+    btn.classList.replace('btn-outline-success', 'btn-success');
+    if (selected.size === N_ADVANCE) {
+      document.querySelectorAll('.select-btn:not(.btn-success)').forEach(el => el.disabled = true);
+    }
+  }
+  document.getElementById('sel-count').textContent = selected.size;
+}
+
+document.querySelector('form').addEventListener('submit', function(e) {
+  if (selected.size !== N_ADVANCE) {
+    e.preventDefault();
+    alert('Please select exactly ' + N_ADVANCE + ' finalists.');
+    return;
+  }
+  document.getElementById('id_gate2_selections_json').value = JSON.stringify([...selected]);
+});
+</script>
+{% endblock %}

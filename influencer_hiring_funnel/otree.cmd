@@ -1,0 +1,1 @@
+C:\Users\ekim298\AppData\Local\Microsoft\WindowsApps\python3.13.exe -c "import sys; from otree.main import execute_from_command_line as e; e(['otree']+sys.argv[1:])" %*

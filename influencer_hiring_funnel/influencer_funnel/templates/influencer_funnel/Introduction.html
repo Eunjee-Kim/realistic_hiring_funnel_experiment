@@ -1,0 +1,36 @@
+{% extends "global/Page.html" %}
+{% load otree %}
+
+{% block title %}Welcome — Brand Partnership Study{% endblock %}
+
+{% block content %}
+<h4>Your task</h4>
+<p>
+  You are a <strong>brand manager</strong> for a sustainable lifestyle company.
+  Over the next 12 rounds, you will evaluate YouTube creators and select
+  one to partner with for a brand campaign in each round.
+</p>
+
+{% if condition == 'standard' %}
+<h5>How it works</h5>
+<ol>
+  <li><strong>Stage 1 — Audience reach:</strong> Review 10 creator profiles. Rate each and advance 5.</li>
+  <li><strong>Stage 2 — Content quality:</strong> Review 5 advancing creators' content. Rate each and select 3 finalists.</li>
+  <li><strong>Stage 3 — Brand fit:</strong> Review 3 finalists' brand interviews. Rate each and select one to partner with.</li>
+</ol>
+{% else %}
+<h5>How it works</h5>
+<p>
+  In each round you will see <strong>3 shortlisted creators</strong> with full information
+  across audience, content, and brand alignment. Rate each stage and select one to partner with.
+</p>
+{% endif %}
+
+<h5>Bonus payment</h5>
+<p>
+  At the end of the study, one round is randomly selected. Your bonus is proportional
+  to the quality of the creator you chose in that round.
+</p>
+
+{% next_button %}
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "global/Page.html" %}
+{% load otree %}
+
+{% block title %}Round {{ round_number }} — Stage 1: Audience Reach{% endblock %}
+
+{% block content %}
+<p class="text-muted mb-3">
+  You are a brand manager for a <strong>sustainable lifestyle company</strong>.
+  Review each creator's audience profile below. Rate your overall impression of
+  each creator's <strong>audience reach &amp; fit</strong> (0–100), then select
+  exactly <strong>{{ n_advance }}</strong> to advance to the content review stage.
+</p>
+<div id="creator-grid">
+{% for c in creators %}
+<div class="card mb-3 creator-card" id="card-{{ c.id }}" data-id="{{ c.id }}">
+  <div class="card-body">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <div>
+        <strong>{{ c.handle }}</strong>
+        <span class="badge bg-secondary ms-2">{{ c.niche }}</span>
+      </div>
+    </div>
+    <div class="row g-2 mb-2">
+      <div class="col-4">
+        <div class="bg-light rounded p-2 text-center">
+          <div class="small text-muted">Subscribers</div>
+          <div class="fw-semibold">{{ c.subscribers }}</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="bg-light rounded p-2 text-center">
+          <div class="small text-muted">Engagement rate</div>
+          <div class="fw-semibold">{{ c.engagement_rate }}</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="bg-light rounded p-2 text-center">
+          <div class="small text-muted">Avg views / video</div>
+          <div class="fw-semibold">{{ c.avg_views }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="border rounded p-2 small mb-2">
+      <div class="fw-semibold mb-1">Audience profile</div>
+      {{ c.gate1_audience_profile }}
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <label class="small text-muted" for="r1-{{ c.id }}">Audience reach &amp; fit:</label>
+      <input type="range" class="form-range flex-grow-1"
+             id="r1-{{ c.id }}" min="0" max="100" value="50"
+             oninput="updateRating('{{ c.id }}', this.value)">
+      <span class="fw-semibold" id="rv1-{{ c.id }}" style="min-width:2rem">50</span>
+    </div>
+  </div>
+</div>
+{% endfor %}
+</div>
+
+<input type="hidden" name="gate1_ratings_json"    id="id_gate1_ratings_json">
+
+{% next_button %}
+
+<script>
+const ratings = {};
+{% for c in creators %}ratings["{{ c.id }}"] = 50;{% endfor %}
+
+function updateRating(id, val) {
+  ratings[id] = parseInt(val);
+  document.getElementById('rv1-' + id).textContent = val;
+}
+
+</script>
+<script>
+document.querySelector('form').addEventListener('submit', function(e) {
+  document.getElementById('id_gate1_ratings_json').value = JSON.stringify(ratings);
+});
+</script>
+{% endblock %}

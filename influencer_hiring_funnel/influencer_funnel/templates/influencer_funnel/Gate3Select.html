@@ -1,0 +1,77 @@
+{% extends "global/Page.html" %}
+{% load otree %}
+
+{% block title %}Round {{ round_number }} — Stage 3: Select Partner{% endblock %}
+
+{% block content %}
+<p class="text-muted mb-3">
+  Below are your ratings for the 3 finalists across all stages.
+  Select <strong>one creator</strong> to partner with.
+</p>
+
+<table class="table table-bordered mb-3">
+  <thead class="table-light">
+    <tr>
+      <th>Creator</th>
+      <th>Niche</th>
+      <th class="text-center">Stage 1</th>
+      <th class="text-center">Stage 2</th>
+      <th class="text-center">Stage 3</th>
+      <th class="text-center">Select</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for c in creators %}
+  <tr id="row-{{ c.id }}">
+    <td><strong>{{ c.handle }}</strong></td>
+    <td><span class="badge bg-secondary">{{ c.niche }}</span></td>
+    <td class="text-center">{{ c.rating_gate1 }}</td>
+    <td class="text-center">{{ c.rating_gate2 }}</td>
+    <td class="text-center fw-semibold">{{ c.rating_gate3 }}</td>
+    <td class="text-center">
+      <button type="button"
+              class="btn btn-outline-success btn-sm hire-btn"
+              id="hire-{{ c.id }}"
+              onclick="selectHire('{{ c.id }}')">
+        Select
+      </button>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<div id="hire-confirm" class="alert alert-success d-none mb-3"></div>
+
+<input type="hidden" name="hire_decision" id="id_hire_decision">
+{% next_button %}
+
+<script>
+let hireChoice = null;
+
+function selectHire(id) {
+  hireChoice = id;
+  document.querySelectorAll('.hire-btn').forEach(btn => {
+    btn.textContent = 'Select';
+    btn.classList.replace('btn-success', 'btn-outline-success');
+  });
+  document.querySelectorAll('tr[id^="row-"]').forEach(row => row.classList.remove('table-success'));
+  document.getElementById('row-' + id).classList.add('table-success');
+  const btn = document.getElementById('hire-' + id);
+  btn.textContent = 'Selected ✓';
+  btn.classList.replace('btn-outline-success', 'btn-success');
+  const confirm = document.getElementById('hire-confirm');
+  confirm.textContent = 'Partnership confirmed. Click Next to continue.';
+  confirm.classList.remove('d-none');
+}
+
+document.querySelector('form').addEventListener('submit', function(e) {
+  if (!hireChoice) {
+    e.preventDefault();
+    alert('Please select one creator to partner with.');
+    return;
+  }
+  document.getElementById('id_hire_decision').value = hireChoice;
+});
+</script>
+{% endblock %}
